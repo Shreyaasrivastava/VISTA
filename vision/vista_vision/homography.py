@@ -40,7 +40,10 @@ def compute_homography(image_pts, ground_pts) -> np.ndarray:
     H = np.linalg.inv(Td) @ vt[-1].reshape(3, 3) @ Ts
     if abs(H[2, 2]) < 1e-12:
         raise ValueError("could not compute a stable homography")
-    return H / H[2, 2]
+    H = H / abs(H[2, 2])
+    if np.mean(np.c_[src, np.ones(len(src))] @ H[2]) < 0:
+        H = -H
+    return H
 
 
 def apply_homography(H, pts) -> np.ndarray:
